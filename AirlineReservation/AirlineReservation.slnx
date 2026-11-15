@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="AirlineReservation.vcxproj" Id="2234bf61-f44e-493c-a747-8a671728125c" />
+</Solution>
