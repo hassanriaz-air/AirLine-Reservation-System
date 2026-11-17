@@ -23,5 +23,8 @@
     <ClInclude Include="include\HashTable.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="include\Queue.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
