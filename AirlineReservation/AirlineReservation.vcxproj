@@ -23,8 +23,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\HashTable.h" />
-    <ClInclude Include="include\Q.h" />
     <ClInclude Include="include\Queue.h" />
+    <ClInclude Include="include\DynArray.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
