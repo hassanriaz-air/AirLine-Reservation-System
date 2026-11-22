@@ -1,25 +1,26 @@
-#pragma once
 #ifndef RECORDS_H
 #define RECORDS_H
 
 #include <string>
 
+using namespace std;
+
 const int INF = 1000000000;
 
 struct Passenger {
-    std::string id;
-    std::string name;
-    std::string passport;
-    std::string phone;
+    string id;
+    string name;
+    string passport;
+    string phone;
 
     Passenger() : id(""), name(""), passport(""), phone("") {}
-    Passenger(std::string i, std::string n, std::string p, std::string ph)
+    Passenger(string i, string n, string p, string ph)
         : id(i), name(n), passport(p), phone(ph) {
     }
 };
 
 struct Flight {
-    std::string flightNo;
+    string flightNo;
     int fromCity;
     int toCity;
     int duration;
@@ -28,7 +29,7 @@ struct Flight {
     int bookedCount;
 
     Flight() : flightNo(""), fromCity(-1), toCity(-1), duration(0), price(0), capacity(0), bookedCount(0) {}
-    Flight(std::string fn, int from, int to, int dur, int pr, int cap)
+    Flight(string fn, int from, int to, int dur, int pr, int cap)
         : flightNo(fn), fromCity(from), toCity(to), duration(dur), price(pr), capacity(cap), bookedCount(0) {
     }
 };
