@@ -25,6 +25,7 @@
     <ClInclude Include="include\HashTable.h" />
     <ClInclude Include="include\Queue.h" />
     <ClInclude Include="include\DynArray.h" />
+    <ClInclude Include="MinHeap.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
