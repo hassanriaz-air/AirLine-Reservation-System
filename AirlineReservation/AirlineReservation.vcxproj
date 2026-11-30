@@ -22,6 +22,7 @@
     <ClCompile Include="src\main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="FlightNetwork.h" />
     <ClInclude Include="include\HashTable.h" />
     <ClInclude Include="include\Queue.h" />
     <ClInclude Include="include\DynArray.h" />
