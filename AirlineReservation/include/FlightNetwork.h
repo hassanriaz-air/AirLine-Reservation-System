@@ -278,7 +278,7 @@ public:
             cout << f->flightNo << " | "
                 << cityName(f->fromCity) << " -> "
                 << cityName(f->toCity)
-                << " | Fare: " << f->fare
+                << " | Fare: " << f->price
                 << " | Duration: " << f->duration
                 << " minutes\n";
 
@@ -354,31 +354,31 @@ public:
         MinHeap<HeapItem> heap;
 
         dist[src] = 0;
-        heap.push({ 0, src });
+        heap.push(HeapItem(src, 0));
 
         while (!heap.isEmpty()) {
             HeapItem cur = heap.pop();
 
-            if (cur.cost > dist[cur.city])
+            if (cur.cost > dist[cur.vertex])
                 continue;
 
-            if (cur.city == dst)
+            if (cur.vertex == dst)
                 break;
 
-            for (EdgeNode* e = cities[cur.city].head;
+            for (EdgeNode* e = cities[cur.vertex].head;
                 e != nullptr; e = e->next) {
 
                 Flight* f = e->flight;
 
-                if (cur.cost > INF - f->fare)
+                if (cur.cost > INF - f->price)
                     continue;
 
-                int newCost = cur.cost + f->fare;
+                int newCost = cur.cost + f->price;
 
-                if (newCost < dist[f->to]) {
+                if (newCost < dist[f->toCity]) {
                     dist[f->toCity] = newCost;
                     via[f->toCity] = f;
-                    heap.push({ newCost, f->to });
+                    heap.push(HeapItem(f->toCity, newCost));
                 }
             }
         }
@@ -422,14 +422,14 @@ public:
             for (int i = 0; i < flights.size(); i++) {
                 Flight* f = flights[i];
 
-                int before = cost[(r - 1) * n + f->fromity];
+                int before = cost[(r - 1) * n + f->fromCity];
 
-                if (before == INF || before > INF - f->fare)
+                if (before == INF || before > INF - f->price)
                     continue;
 
-                int newCost = before + f->fare;
+                int newCost = before + f->price;
 
-                if (newCost < cost[r * n + f->toity]) {
+                if (newCost < cost[r * n + f->toCity]) {
                     cost[r * n + f->toCity] = newCost;
                     via[r * n + f->toCity] = f;
                 }

@@ -39,7 +39,7 @@ public:
             int price = 15000 + (rand() % 185000);
             int capacity = (i < 20) ? 15 : (15 + (rand() % 11));
 
-            net.addFlight(Flight(fNo, from, to, duration, price, capacity));
+            net.addFlight(fNo, from, to, duration, price, capacity);
         }
 
         const char* firstNames[10] = { "Ali", "Sara", "Usman", "Ayesha", "Bilal", "Zainab", "Hamza", "Fatima", "Omar", "Hina" };
@@ -58,16 +58,20 @@ public:
         int totalBookings = 0;
 
         for (int f = 0; f < 20; f++) {
-            Flight fl = net.flightAt(f);
-            for (int s = 0; s < fl.capacity; s++) {
+            Flight* fl = net.flightAt(f);
+            if (fl == nullptr) continue;
+            for (int s = 0; s < fl->capacity; s++) {
                 string pId = "P" + to_string(10000 + (pCursor % NUM_PASSENGERS));
-                desk.bookSeat(fl.flightNo, pId);
+                int seat = -1;
+                if (desk.bookSeat(fl->flightNo, pId, seat) == DeskT::BOOK_CONFIRMED) {
+                    totalBookings++;
+                }
                 pCursor++;
-                totalBookings++;
             }
             for (int w = 0; w < 4; w++) {
                 string pId = "P" + to_string(10000 + (pCursor % NUM_PASSENGERS));
-                desk.bookSeat(fl.flightNo, pId);
+                int seat = -1;
+                desk.bookSeat(fl->flightNo, pId, seat);
                 pCursor++;
             }
         }
@@ -76,12 +80,14 @@ public:
         int attempts = 0;
         while (totalBookings < TARGET_BOOKINGS && attempts < 20000) {
             int fIdx = 20 + (rand() % (NUM_FLIGHTS - 20));
-            Flight fl = net.flightAt(fIdx);
+            Flight* fl = net.flightAt(fIdx);
+            if (fl == nullptr) continue;
             string pId = "P" + to_string(10000 + (pCursor % NUM_PASSENGERS));
             pCursor++;
             attempts++;
 
-            if (desk.bookSeat(fl.flightNo, pId)) {
+            int seat = -1;
+            if (desk.bookSeat(fl->flightNo, pId, seat) == DeskT::BOOK_CONFIRMED) {
                 totalBookings++;
             }
         }

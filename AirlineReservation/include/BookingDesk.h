@@ -151,7 +151,7 @@ public:
     }
 
     bool registerPassenger(const Passenger& p) {
-        if (p.id.empty() || p.name.empty())
+        if (!hasText(p.id) || !hasText(p.name))
             return false;
 
         if (!validField(p.id) || !validField(p.name) ||

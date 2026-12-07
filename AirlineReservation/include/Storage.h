@@ -30,34 +30,22 @@ private:
     static bool isValidInt(const string& s, int& outVal) {
         if (s.empty()) return false;
         size_t i = 0;
+        bool neg = false;
         if (s[0] == '-') {
             if (s.length() == 1) return false;
+            neg = true;
             i = 1;
         }
+        long long limit = neg ? 2147483648LL : 2147483647LL;
+        long long val = 0;
         for (; i < s.length(); i++) {
             if (s[i] < '0' || s[i] > '9') return false;
+            val = val * 10 + (s[i] - '0');
+            if (val > limit) return false;
         }
-        outVal = atoi(s.c_str());
+        outVal = neg ? static_cast<int>(-val) : static_cast<int>(val);
         return true;
-        static bool isValidInt(const string & s, int& outVal) {
-            if (s.empty()) return false;
-            size_t i = 0;
-            bool neg = false;
-            if (s[0] == '-') {
-                if (s.length() == 1) return false;
-                neg = true;
-                i = 1;
-            }
-            long long limit = neg ? 2147483648LL : 2147483647LL;
-            long long val = 0;
-            for (; i < s.length(); i++) {
-                if (s[i] < '0' || s[i] > '9') return false;
-                val = val * 10 + (s[i] - '0');
-                if (val > limit) return false;
-            }
-            outVal = neg ? static_cast<int>(-val) : static_cast<int>(val);
-            return true;
-        }
+    }
 
 public:
     template <typename NetworkT, typename DeskT>
@@ -77,9 +65,10 @@ public:
         }
 
         for (int i = 0; i < net.flightCount(); i++) {
-            Flight fl = net.flightAt(i);
-            fFlights << fl.flightNo << "|" << fl.fromCity << "|" << fl.toCity << "|"
-                << fl.duration << "|" << fl.price << "|" << fl.capacity << "\n";
+            Flight* fl = net.flightAt(i);
+            if (fl == nullptr) continue;
+            fFlights << fl->flightNo << "|" << fl->fromCity << "|" << fl->toCity << "|"
+                << fl->duration << "|" << fl->price << "|" << fl->capacity << "\n";
         }
 
         desk.exportPassengers(fPassengers);
@@ -128,7 +117,7 @@ public:
             if (from < 0 || from >= net.cityCount() || to < 0 || to >= net.cityCount() || from == to || dur <= 0 || pr < 0 || cap <= 0) {
                 continue;
             }
-            net.addFlight(Flight(parts[0], from, to, dur, pr, cap));
+            net.addFlight(parts[0], from, to, dur, pr, cap);
         }
 
         while (getline(fPassengers, line)) {
