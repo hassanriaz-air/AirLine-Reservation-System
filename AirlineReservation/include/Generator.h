@@ -39,7 +39,7 @@ public:
             int price = 15000 + (rand() % 185000);
             int capacity = (i < 20) ? 15 : (15 + (rand() % 11));
 
-            net.addFlight(fNo, from, to, duration, price, capacity);
+            net.addFlight(fNo, from, to, price, duration, capacity);
         }
 
         const char* firstNames[10] = { "Ali", "Sara", "Usman", "Ayesha", "Bilal", "Zainab", "Hamza", "Fatima", "Omar", "Hina" };

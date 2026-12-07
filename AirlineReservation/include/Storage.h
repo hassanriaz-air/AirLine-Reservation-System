@@ -117,7 +117,7 @@ public:
             if (from < 0 || from >= net.cityCount() || to < 0 || to >= net.cityCount() || from == to || dur <= 0 || pr < 0 || cap <= 0) {
                 continue;
             }
-            net.addFlight(parts[0], from, to, dur, pr, cap);
+            net.addFlight(parts[0], from, to, pr, dur, cap);
         }
 
         while (getline(fPassengers, line)) {
