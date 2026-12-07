@@ -27,6 +27,7 @@ public:
         while (true) {
             cout << prompt;
             if (!getline(cin, line)) {
+                if (cin.eof()) return "";
                 cin.clear();
                 continue;
             }
@@ -38,25 +39,38 @@ public:
         }
     }
 
-    static int readInt(const string& prompt, int minVal = -2147483647, int maxVal = 2147483647) {
+    static int readInt(const string& prompt, int minVal = -2147483647 - 1, int maxVal = 2147483647) {
         while (true) {
             string line = readLine(prompt);
+            if (line.empty()) return minVal;
+
             bool valid = true;
+            bool neg = false;
             size_t i = 0;
             if (line[0] == '-' || line[0] == '+') {
+                neg = (line[0] == '-');
                 if (line.length() == 1) valid = false;
                 i = 1;
             }
+
+            long long limit = neg ? 2147483648LL : 2147483647LL;
+            long long val = 0;
             for (; i < line.length(); i++) {
                 if (line[i] < '0' || line[i] > '9') {
                     valid = false;
                     break;
                 }
+                val = val * 10 + (line[i] - '0');
+                if (val > limit) {
+                    valid = false;
+                    break;
+                }
             }
+
             if (valid) {
-                long long val = atoll(line.c_str());
-                if (val >= minVal && val <= maxVal) {
-                    return static_cast<int>(val);
+                long long signedVal = neg ? -val : val;
+                if (signedVal >= minVal && signedVal <= maxVal) {
+                    return static_cast<int>(signedVal);
                 }
             }
             cout << "Invalid integer (" << minVal << " to " << maxVal << "). Try again.\n";
@@ -66,6 +80,7 @@ public:
     static string readKey(const string& prompt) {
         while (true) {
             string key = readLine(prompt);
+            if (key.empty()) return "";
             bool valid = true;
             for (size_t i = 0; i < key.length(); i++) {
                 char c = key[i];

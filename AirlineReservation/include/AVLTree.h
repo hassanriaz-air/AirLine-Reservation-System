@@ -173,8 +173,8 @@ private:
         return nullptr;
     }
 
-    void inOrderNode(Node* node,
-        void (*visit)(const string&, const T&)) const {
+    template <typename Func>
+    void inOrderNode(Node* node, Func visit) const {
         if (node == nullptr) return;
 
         inOrderNode(node->left, visit);
@@ -226,10 +226,9 @@ public:
 
     // Calls visit(key, value) for each item in ascending key order.
     // Example: tree.inOrder(showPassenger);
-    void inOrder(void (*visit)(const string&, const T&)) const {
-        if (visit != nullptr) {
-            inOrderNode(root, visit);
-        }
+    template <typename Func>
+    void inOrder(Func visit) const {
+        inOrderNode(root, visit);
     }
 
     // Returns the height of the whole tree. Empty tree has height 0.

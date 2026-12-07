@@ -38,7 +38,13 @@ private:
     HashTable<WaitList*> waitlistByFlight{ 1009 };
     DynArray<WaitList*> waitlists;
 
-    inline static ostream* exportOut = nullptr;
+    bool hasText(const string& s) const {
+        for (int i = 0; i < (int)s.length(); i++) {
+            if (s[i] != ' ' && s[i] != '\t')
+                return true;
+        }
+        return false;
+    }
 
     string seatKey(const string& flightNo, int seat) const {
         return flightNo + "#" + to_string(seat);
@@ -122,11 +128,6 @@ private:
             << p.passport << " | " << p.phone << "\n";
     }
 
-    static void writePassenger(const string&, const Passenger& p) {
-        if (exportOut != nullptr)
-            *exportOut << p.id << "|" << p.name << "|"
-            << p.passport << "|" << p.phone << "\n";
-    }
 
 public:
     explicit BookingDesk(FlightNetwork& network) : net(network) {}
@@ -137,6 +138,16 @@ public:
     ~BookingDesk() {
         for (int i = 0; i < waitlists.size(); i++)
             delete waitlists[i];
+    }
+
+    void clear() {
+        for (int i = 0; i < waitlists.size(); i++)
+            delete waitlists[i];
+        waitlists.clear();
+        waitlistByFlight.clear();
+        seatToPassenger.clear();
+        passengerSeat.clear();
+        passengers.clear();
     }
 
     bool registerPassenger(const Passenger& p) {
@@ -332,9 +343,10 @@ public:
     }
 
     void exportPassengers(ostream& out) {
-        exportOut = &out;
-        passengers.inOrder(writePassenger);
-        exportOut = nullptr;
+        passengers.inOrder([&](const string&, const Passenger& p) {
+            out << p.id << "|" << p.name << "|"
+                << p.passport << "|" << p.phone << "\n";
+            });
     }
 
     void exportBookings(ostream& out) {

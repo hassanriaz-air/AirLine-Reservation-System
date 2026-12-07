@@ -70,7 +70,7 @@ private:
 
             if (!((c >= 'A' && c <= 'Z') ||
                 (c >= '0' && c <= '9') ||
-                c == ' '))
+                c == ' ' || c == '-' || c == '_'))
                 return false;
         }
 
@@ -89,15 +89,16 @@ private:
             Flight* f = path[i];
 
             cout << " --[" << f->flightNo << "]--> "
-                << cityName(f->to);
+                << cityName(f->toCity);
 
-            totalFare += f->fare;
+            totalFare += f->price;
             totalDuration += f->duration;
         }
 
+        int stops = (path.size() > 0) ? (path.size() - 1) : 0;
         cout << "\nTotal fare: " << totalFare;
         cout << "\nTotal duration: " << totalDuration << " minutes";
-        cout << "\nStops: " << path.size() - 1 << "\n";
+        cout << "\nStops: " << stops << "\n";
     }
 
     void printRoute(int src, int dst, Flight** via) {
@@ -113,7 +114,7 @@ private:
                 break;
 
             path.push(f);
-            current = f->from;
+            current = f->fromCity;
             steps++;
         }
 
@@ -188,6 +189,26 @@ public:
         return cities.size();
     }
 
+    void clear() {
+        for (int i = 0; i < cities.size(); i++) {
+            EdgeNode* current = cities[i].head;
+            while (current != nullptr) {
+                EdgeNode* temp = current;
+                current = current->next;
+                delete temp;
+            }
+            cities[i].head = nullptr;
+        }
+
+        for (int i = 0; i < flights.size(); i++)
+            delete flights[i];
+
+        cities.clear();
+        flights.clear();
+        cityByName.clear();
+        flightByNo.clear();
+    }
+
     bool addFlight(const string& no, int from, int to,
         int fare, int duration, int capacity) {
         string key = normalizeKey(no);
@@ -196,23 +217,16 @@ public:
             return false;
 
         if (from < 0 || from >= cities.size() ||
-            to < 0 || to >= cities.size())
+            to < 0 || to >= cities.size() || from == to)
             return false;
 
-        if (fare < 0 || duration < 0 || capacity < 0)
+        if (fare < 0 || duration <= 0 || capacity <= 0)
             return false;
 
         if (flightByNo.find(key) != nullptr)
             return false;
 
-        Flight* f = new Flight;
-
-        f->flightNo = key;
-        f->from = from;
-        f->to = to;
-        f->fare = fare;
-        f->duration = duration;
-        f->capacity = capacity;
+        Flight* f = new Flight(key, from, to, duration, fare, capacity);
 
         flights.push(f);
         flightByNo.insert(key, f);
@@ -262,8 +276,8 @@ public:
             Flight* f = current->flight;
 
             cout << f->flightNo << " | "
-                << cityName(f->from) << " -> "
-                << cityName(f->to)
+                << cityName(f->fromCity) << " -> "
+                << cityName(f->toCity)
                 << " | Fare: " << f->fare
                 << " | Duration: " << f->duration
                 << " minutes\n";
@@ -302,7 +316,7 @@ public:
             for (EdgeNode* e = cities[u].head;
                 e != nullptr; e = e->next) {
 
-                int v = e->flight->to;
+                int v = e->flight->toCity;
 
                 if (!seen[v]) {
                     seen[v] = true;
@@ -362,8 +376,8 @@ public:
                 int newCost = cur.cost + f->fare;
 
                 if (newCost < dist[f->to]) {
-                    dist[f->to] = newCost;
-                    via[f->to] = f;
+                    dist[f->toCity] = newCost;
+                    via[f->toCity] = f;
                     heap.push({ newCost, f->to });
                 }
             }
@@ -408,16 +422,16 @@ public:
             for (int i = 0; i < flights.size(); i++) {
                 Flight* f = flights[i];
 
-                int before = cost[(r - 1) * n + f->from];
+                int before = cost[(r - 1) * n + f->fromity];
 
                 if (before == INF || before > INF - f->fare)
                     continue;
 
                 int newCost = before + f->fare;
 
-                if (newCost < cost[r * n + f->to]) {
-                    cost[r * n + f->to] = newCost;
-                    via[r * n + f->to] = f;
+                if (newCost < cost[r * n + f->toity]) {
+                    cost[r * n + f->toCity] = newCost;
+                    via[r * n + f->toCity] = f;
                 }
             }
         }
@@ -436,7 +450,7 @@ public:
 
                 if (f != nullptr) {
                     path.push(f);
-                    v = f->from;
+                    v = f->fromCity;
                 }
 
                 r--;

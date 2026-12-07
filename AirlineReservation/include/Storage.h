@@ -39,7 +39,25 @@ private:
         }
         outVal = atoi(s.c_str());
         return true;
-    }
+        static bool isValidInt(const string & s, int& outVal) {
+            if (s.empty()) return false;
+            size_t i = 0;
+            bool neg = false;
+            if (s[0] == '-') {
+                if (s.length() == 1) return false;
+                neg = true;
+                i = 1;
+            }
+            long long limit = neg ? 2147483648LL : 2147483647LL;
+            long long val = 0;
+            for (; i < s.length(); i++) {
+                if (s[i] < '0' || s[i] > '9') return false;
+                val = val * 10 + (s[i] - '0');
+                if (val > limit) return false;
+            }
+            outVal = neg ? static_cast<int>(-val) : static_cast<int>(val);
+            return true;
+        }
 
 public:
     template <typename NetworkT, typename DeskT>
@@ -68,7 +86,8 @@ public:
         desk.exportBookings(fBookings);
         desk.exportWaitlists(fWaitlists);
 
-        return true;
+        return fCities.good() && fFlights.good() && fPassengers.good() &&
+            fBookings.good() && fWaitlists.good();
     }
 
     template <typename NetworkT, typename DeskT>
@@ -82,6 +101,9 @@ public:
         if (!fCities || !fFlights || !fPassengers || !fBookings || !fWaitlists) {
             return false;
         }
+
+        desk.clear();
+        net.clear();
 
         string line;
         string parts[8];
@@ -103,7 +125,7 @@ public:
                 !isValidInt(parts[3], dur) || !isValidInt(parts[4], pr) || !isValidInt(parts[5], cap)) {
                 continue;
             }
-            if (from < 0 || from >= net.cityCount() || to < 0 || to >= net.cityCount() || cap <= 0) {
+            if (from < 0 || from >= net.cityCount() || to < 0 || to >= net.cityCount() || from == to || dur <= 0 || pr < 0 || cap <= 0) {
                 continue;
             }
             net.addFlight(Flight(parts[0], from, to, dur, pr, cap));

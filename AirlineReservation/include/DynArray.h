@@ -38,5 +38,9 @@ public:
     int size() const { return count; }
 
     // Forget all items; the storage is kept for reuse
-    void clear() { count = 0; }
+    void clear() {
+        for (int i = 0; i < count; i++)
+            data[i] = T();
+        count = 0;
+    }
 };

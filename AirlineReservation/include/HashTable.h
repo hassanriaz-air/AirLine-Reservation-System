@@ -67,6 +67,12 @@ public:
         return nullptr;
     }
 
+    const V* find(const string& key) const {
+        for (Node* cur = table[hashOf(key)]; cur != nullptr; cur = cur->next)
+            if (cur->key == key) return &cur->value;
+        return nullptr;
+    }
+
     bool remove(const string& key) {
         int b = hashOf(key);
         Node* prev = nullptr;
@@ -83,6 +89,19 @@ public:
             cur = cur->next;
         }
         return false;
+    }
+
+    void clear() {
+        for (int i = 0; i < buckets; i++) {
+            Node* cur = table[i];
+            while (cur != nullptr) {
+                Node* next = cur->next;
+                delete cur;
+                cur = next;
+            }
+            table[i] = nullptr;
+        }
+        count = 0;
     }
 
     int size() const { return count; }
