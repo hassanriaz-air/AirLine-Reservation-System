@@ -67,7 +67,8 @@ public:
         for (int i = 0; i < net.flightCount(); i++) {
             Flight* fl = net.flightAt(i);
             if (fl == nullptr) continue;
-            fFlights << fl->flightNo << "|" << fl->fromCity << "|" << fl->toCity << "|"
+            fFlights << fl->flightNo << "|" << net.cityName(fl->fromCity) << "|"
+                << net.cityName(fl->toCity) << "|"
                 << fl->duration << "|" << fl->price << "|" << fl->capacity << "\n";
         }
 
@@ -109,8 +110,13 @@ public:
             if (line.empty()) continue;
 
             if (splitPipe(line, parts, 6) != 6) continue;
-            int from, to, dur, pr, cap;
-            if (parts[0].empty() || !isValidInt(parts[1], from) || !isValidInt(parts[2], to) ||
+            int from = net.cityIndex(parts[1]);
+            int to = net.cityIndex(parts[2]);
+            if (from < 0 && !isValidInt(parts[1], from)) continue;
+            if (to < 0 && !isValidInt(parts[2], to)) continue;
+
+            int dur, pr, cap;
+            if (parts[0].empty() ||
                 !isValidInt(parts[3], dur) || !isValidInt(parts[4], pr) || !isValidInt(parts[5], cap)) {
                 continue;
             }

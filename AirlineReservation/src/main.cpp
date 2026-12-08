@@ -33,6 +33,7 @@ static void printMenu() {
         << "17. Generate Sample Dataset\n"
         << "18. Save Data to Folder\n"
         << "19. Load Data from Folder\n"
+        << "20. View Flight Waitlist\n"
         << " 0. Exit\n"
         << "========================================\n";
 }
@@ -73,7 +74,7 @@ int main() {
 
     while (true) {
         printMenu();
-        int choice = Input::readInt("Choose an option (0-19): ", 0, 19);
+        int choice = Input::readInt("Choose an option (0-20): ", 0, 20);
         if (cin.eof() || choice == 0) {
             Storage::saveAll(dataDir, net, desk);
             cout << "Goodbye.\n";
@@ -136,6 +137,7 @@ int main() {
                 cout << "No flights available.\n";
             }
             else {
+                const int pageSize = 20;
                 for (int i = 0; i < n; i++) {
                     Flight* f = net.flightAt(i);
                     if (f == nullptr) continue;
@@ -145,6 +147,10 @@ int main() {
                         << " | Duration: " << f->duration << "m"
                         << " | Seats: " << f->bookedCount << "/" << f->capacity
                         << " | Waitlist: " << desk.waitlistSize(f->flightNo) << "\n";
+                    if ((i + 1) % pageSize == 0 && (i + 1) < n) {
+                        if (!Input::promptNextPage(i + 1, n))
+                            break;
+                    }
                 }
             }
             break;
@@ -300,16 +306,42 @@ int main() {
                 cout << "Flight not found.\n";
                 break;
             }
-            string id = Input::readKey("Passport number: ");
+
+            cout << "1. Lookup by Passport number\n"
+                << "2. Lookup by Seat number\n";
+            int mode = Input::readInt("Choose lookup type (1-2): ", 1, 2);
             if (cin.eof()) break;
 
-            int seat = desk.seatOf(flightNo, id);
-            if (seat > 0) {
-                cout << "Confirmed on seat #" << seat << "\n";
+            if (mode == 1) {
+                string id = Input::readKey("Passport number: ");
+                if (cin.eof()) break;
+
+                int seat = desk.seatOf(flightNo, id);
+                if (seat > 0) {
+                    cout << "Confirmed on seat #" << seat << "\n";
+                }
+                else {
+                    cout << "No confirmed seat for " << id << " on " << f->flightNo << ".\n";
+                }
             }
             else {
-                cout << "No confirmed seat for " << id << " on " << f->flightNo << ".\n";
+                int seatNo = Input::readInt("Seat number (1-" + to_string(f->capacity) + "): ", 1, f->capacity);
+                if (cin.eof()) break;
+
+                string owner = desk.seatOwner(flightNo, seatNo);
+                if (owner.empty()) {
+                    cout << "Seat #" << seatNo << " on " << f->flightNo << " is currently available.\n";
+                }
+                else {
+                    cout << "Seat #" << seatNo << " on " << f->flightNo << " is booked by: " << owner;
+                    Passenger* p = desk.searchPassenger(owner);
+                    if (p != nullptr) {
+                        cout << " (" << p->name << ", ID: " << p->id << ")";
+                    }
+                    cout << "\n";
+                }
             }
+
             cout << "Flight occupancy: " << f->bookedCount << "/" << f->capacity
                 << " | Waitlist size: " << desk.waitlistSize(flightNo) << "\n";
             break;
@@ -340,12 +372,23 @@ int main() {
         case 19: {
             string dir = Input::readLine("Folder path to load from: ");
             if (cin.eof()) break;
-            if (Storage::loadAll(dir, net, desk))
+            if (Storage::loadAll(dir, net, desk)) {
+                dataDir = dir;
                 cout << "Data loaded: " << net.cityCount() << " cities, "
-                << net.flightCount() << " flights, "
-                << desk.passengerCount() << " passengers.\n";
-            else
+                    << net.flightCount() << " flights, "
+                    << desk.passengerCount() << " passengers.\n"
+                    << "Active save folder updated to: " << dataDir << "\n";
+            }
+            else {
                 cout << "Load failed. Make sure all 5 .txt files exist in " << dir << ".\n";
+            }
+            break;
+        }
+
+        case 20: {
+            string flightNo = Input::readKey("Flight number: ");
+            if (cin.eof()) break;
+            desk.printWaitlist(flightNo);
             break;
         }
         }

@@ -41,10 +41,10 @@ private:
         int start = 0;
         int end = (int)key.length() - 1;
 
-        while (start <= end && key[start] == ' ')
+        while (start <= end && (key[start] == ' ' || key[start] == '\t'))
             start++;
 
-        while (end >= start && key[end] == ' ')
+        while (end >= start && (key[end] == ' ' || key[end] == '\t'))
             end--;
 
         string result = "";
@@ -59,6 +59,19 @@ private:
         }
 
         return result;
+    }
+
+    bool validCityName(const string& key) const {
+        if (key.empty())
+            return false;
+
+        for (int i = 0; i < (int)key.length(); i++) {
+            unsigned char c = static_cast<unsigned char>(key[i]);
+            if (c < 32 || c == 127 || c == '|')
+                return false;
+        }
+
+        return true;
     }
 
     bool validKey(const string& key) const {
@@ -150,7 +163,7 @@ public:
     bool addCity(const string& name) {
         string key = normalizeKey(name);
 
-        if (!validKey(key))
+        if (!validCityName(key))
             return false;
 
         if (cityByName.find(key) != nullptr)

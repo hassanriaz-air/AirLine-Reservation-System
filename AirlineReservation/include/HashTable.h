@@ -22,11 +22,53 @@ private:
         unsigned long h = 0;
         for (char c : key)
             h = h * 31 + (unsigned char)c;
-        return (int)(h % buckets);
+        return (int)(h % (unsigned long)buckets);
+    }
+
+    static bool isPrime(int n) {
+        if (n < 2) return false;
+        if (n == 2) return true;
+        if (n % 2 == 0) return false;
+        for (int d = 3; d * d <= n; d += 2) {
+            if (n % d == 0) return false;
+        }
+        return true;
+    }
+
+    static int nextPrime(int n) {
+        if (n <= 2) return 2;
+        if (n % 2 == 0) n++;
+        while (!isPrime(n)) n += 2;
+        return n;
+    }
+
+    void rehash(int newBuckets) {
+        if (newBuckets <= buckets) return;
+
+        Node** newTable = new Node * [newBuckets];
+        for (int i = 0; i < newBuckets; i++)
+            newTable[i] = nullptr;
+
+        int oldBuckets = buckets;
+        buckets = newBuckets;
+
+        for (int i = 0; i < oldBuckets; i++) {
+            Node* cur = table[i];
+            while (cur != nullptr) {
+                Node* next = cur->next;
+                int b = hashOf(cur->key);
+                cur->next = newTable[b];
+                newTable[b] = cur;
+                cur = next;
+            }
+        }
+
+        delete[] table;
+        table = newTable;
     }
 
 public:
-    HashTable(int bucketCount) : table(nullptr), buckets(bucketCount), count(0) {
+    HashTable(int bucketCount = 17) : table(nullptr), buckets(bucketCount), count(0) {
         if (buckets < 1) buckets = 1;
         table = new Node * [buckets];
         for (int i = 0; i < buckets; i++)
@@ -52,6 +94,9 @@ public:
     // Returns false if the key already exists
     bool insert(const string& key, const V& value) {
         if (find(key) != nullptr) return false;
+        if (buckets < 100000000 && (count + 1) * 4 > buckets * 3) {
+            rehash(nextPrime(buckets * 2 + 1));
+        }
         int b = hashOf(key);
         Node* node = new Node(key, value);
         node->next = table[b];     // add at the head of the chain
@@ -105,4 +150,5 @@ public:
     }
 
     int size() const { return count; }
+    int bucketCount() const { return buckets; }
 };

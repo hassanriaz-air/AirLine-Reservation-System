@@ -96,6 +96,20 @@ public:
             cout << "Invalid key. Use letters, numbers, '-' or '_' only.\n";
         }
     }
+
+    static bool promptNextPage(int shown, int total) {
+        cout << "-- Shown " << shown << " of " << total
+             << " (Press Enter for next page, 'q' to stop): ";
+        string line;
+        if (!getline(cin, line)) {
+            return false;
+        }
+        line = trim(line);
+        if (!line.empty() && (line[0] == 'q' || line[0] == 'Q')) {
+            return false;
+        }
+        return true;
+    }
 };
 
 #endif

@@ -9,6 +9,7 @@
 #include "HashTable.h"
 #include "AVLTree.h"
 #include "FlightNetwork.h"
+#include "Input.h"
 
 using namespace std;
 
@@ -197,16 +198,28 @@ public:
         return passengers.remove(id);
     }
 
-    void listPassengers() const {
-        cout << "\nPassengers (" << passengers.size() << "):\n";
+    void listPassengers(int pageSize = 20) const {
+        int total = passengers.size();
+        cout << "\nPassengers (" << total << "):\n";
 
-        if (passengers.isEmpty()) {
+        if (total == 0) {
             cout << "No passengers registered.\n";
             return;
         }
 
+        DynArray<const Passenger*> list;
+        passengers.inOrder([&](const string&, const Passenger& p) {
+            list.push(&p);
+        });
+
         cout << "ID | Name | Passport | Phone\n";
-        passengers.inOrder(printPassenger);
+        for (int i = 0; i < list.size(); i++) {
+            printPassenger("", *list[i]);
+            if (pageSize > 0 && (i + 1) % pageSize == 0 && (i + 1) < list.size()) {
+                if (!Input::promptNextPage(i + 1, list.size()))
+                    break;
+            }
+        }
     }
 
     BookResult bookSeat(const string& flightNo, const string& id, int& seat) {
@@ -301,6 +314,32 @@ public:
 
         WaitList* w = getWaitlist(f->flightNo, false);
         return (w == nullptr) ? 0 : w->line.size();
+    }
+
+    void printWaitlist(const string& flightNo) {
+        Flight* f = net.findFlight(flightNo);
+        if (f == nullptr) {
+            cout << "Flight not found.\n";
+            return;
+        }
+
+        WaitList* w = getWaitlist(f->flightNo, false);
+        if (w == nullptr || w->line.isEmpty()) {
+            cout << "Waitlist is empty for " << f->flightNo << ".\n";
+            return;
+        }
+
+        int n = w->line.size();
+        cout << "\nWaitlist for " << f->flightNo << " (" << n << " waiting, FIFO order):\n";
+        for (int k = 0; k < n; k++) {
+            string key = w->line.dequeue();
+            Passenger* p = passengers.find(key);
+            cout << (k + 1) << ". " << key;
+            if (p != nullptr)
+                cout << " | " << p->name << " | ID: " << p->id;
+            cout << "\n";
+            w->line.enqueue(key);
+        }
     }
 
     bool restoreSeat(const string& flightNo, const string& id, int seat) {
