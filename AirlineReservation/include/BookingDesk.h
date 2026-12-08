@@ -56,7 +56,7 @@ private:
 
     bool validField(const string& s) const {
         for (int i = 0; i < (int)s.length(); i++) {
-            if (s[i] == '|' || s[i] == '\n' || s[i] == '\r')
+            if (s[i] == '|' || s[i] == '#' || s[i] == '\n' || s[i] == '\r')
                 return false;
         }
         return true;
@@ -151,14 +151,15 @@ public:
     }
 
     bool registerPassenger(const Passenger& p) {
-        if (!hasText(p.id) || !hasText(p.name))
+        if (!hasText(p.id) || !hasText(p.name) ||
+            !hasText(p.passport) || !hasText(p.phone))
             return false;
 
         if (!validField(p.id) || !validField(p.name) ||
             !validField(p.passport) || !validField(p.phone))
             return false;
 
-        return passengers.insert(p.id, p);
+        return passengers.insert(p.passport, p);
     }
 
     Passenger* searchPassenger(const string& id) {
