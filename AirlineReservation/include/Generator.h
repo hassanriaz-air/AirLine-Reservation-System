@@ -61,17 +61,17 @@ public:
             Flight* fl = net.flightAt(f);
             if (fl == nullptr) continue;
             for (int s = 0; s < fl->capacity; s++) {
-                string pId = "P" + to_string(10000 + (pCursor % NUM_PASSENGERS));
+                string passport = "AB" + to_string(100000 + (pCursor % NUM_PASSENGERS));
                 int seat = -1;
-                if (desk.bookSeat(fl->flightNo, pId, seat) == DeskT::BOOK_CONFIRMED) {
+                if (desk.bookSeat(fl->flightNo, passport, seat) == DeskT::BOOK_CONFIRMED) {
                     totalBookings++;
                 }
                 pCursor++;
             }
             for (int w = 0; w < 4; w++) {
-                string pId = "P" + to_string(10000 + (pCursor % NUM_PASSENGERS));
+                string passport = "AB" + to_string(100000 + (pCursor % NUM_PASSENGERS));
                 int seat = -1;
-                desk.bookSeat(fl->flightNo, pId, seat);
+                desk.bookSeat(fl->flightNo, passport, seat);
                 pCursor++;
             }
         }
@@ -82,12 +82,12 @@ public:
             int fIdx = 20 + (rand() % (NUM_FLIGHTS - 20));
             Flight* fl = net.flightAt(fIdx);
             if (fl == nullptr) continue;
-            string pId = "P" + to_string(10000 + (pCursor % NUM_PASSENGERS));
+            string passport = "AB" + to_string(100000 + (pCursor % NUM_PASSENGERS));
             pCursor++;
             attempts++;
 
             int seat = -1;
-            if (desk.bookSeat(fl->flightNo, pId, seat) == DeskT::BOOK_CONFIRMED) {
+            if (desk.bookSeat(fl->flightNo, passport, seat) == DeskT::BOOK_CONFIRMED) {
                 totalBookings++;
             }
         }
