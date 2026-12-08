@@ -189,7 +189,7 @@ int main() {
             if (cin.eof()) break;
             string name = Input::readLine("Full name: ");
             if (cin.eof()) break;
-            string passport = Input::readLine("Passport: ");
+            string passport = Input::readKey("Passport (e.g. AB100000): ");
             if (cin.eof()) break;
             string phone = Input::readLine("Phone: ");
             if (cin.eof()) break;
@@ -197,12 +197,12 @@ int main() {
             if (desk.registerPassenger(Passenger(id, name, passport, phone)))
                 cout << "Passenger registered.\n";
             else
-                cout << "Failed to register (duplicate ID or invalid '|' character).\n";
+                cout << "Failed to register (duplicate passport or invalid character).\n";
             break;
         }
 
         case 10: {
-            string id = Input::readKey("Passenger ID: ");
+            string id = Input::readKey("Passport number: ");
             if (cin.eof()) break;
             Passenger* p = desk.searchPassenger(id);
             if (p == nullptr)
@@ -218,7 +218,7 @@ int main() {
             break;
 
         case 12: {
-            string id = Input::readKey("Passenger ID to remove: ");
+            string id = Input::readKey("Passport number to remove: ");
             if (cin.eof()) break;
             if (desk.removePassenger(id))
                 cout << "Passenger removed.\n";
@@ -230,7 +230,7 @@ int main() {
         case 13: {
             string flightNo = Input::readKey("Flight number: ");
             if (cin.eof()) break;
-            string id = Input::readKey("Passenger ID: ");
+            string id = Input::readKey("Passport number: ");
             if (cin.eof()) break;
 
             int seat = -1;
@@ -261,7 +261,7 @@ int main() {
         case 14: {
             string flightNo = Input::readKey("Flight number: ");
             if (cin.eof()) break;
-            string id = Input::readKey("Passenger ID: ");
+            string id = Input::readKey("Passport number: ");
             if (cin.eof()) break;
 
             string promotedId;
@@ -282,7 +282,7 @@ int main() {
         case 15: {
             string flightNo = Input::readKey("Flight number: ");
             if (cin.eof()) break;
-            string id = Input::readKey("Passenger ID: ");
+            string id = Input::readKey("Passport number: ");
             if (cin.eof()) break;
 
             if (desk.leaveWaitlist(flightNo, id))
@@ -300,7 +300,7 @@ int main() {
                 cout << "Flight not found.\n";
                 break;
             }
-            string id = Input::readKey("Passenger ID: ");
+            string id = Input::readKey("Passport number: ");
             if (cin.eof()) break;
 
             int seat = desk.seatOf(flightNo, id);
